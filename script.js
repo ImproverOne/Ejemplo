@@ -9,6 +9,9 @@ const elements = {
     importTax: document.getElementById('importTax'),
     manufacturerMargin: document.getElementById('manufacturerMargin'),
     distributionMargin: document.getElementById('distributionMargin'),
+    distributionMarkup: document.getElementById('distributionMarkup'),
+    useMarkup: document.getElementById('useMarkup'),
+    quantity: document.getElementById('quantity'),
     competitorPrice: document.getElementById('competitorPrice'),
     marketShare: document.getElementById('marketShare'),
     priceElasticity: document.getElementById('priceElasticity'),
@@ -24,6 +27,11 @@ const elements = {
     competitorDiff: document.getElementById('competitorDiff'),
     competitiveness: document.getElementById('competitiveness'),
     costBreakdown: document.getElementById('costBreakdown'),
+    quantityDisplay: document.getElementById('quantityDisplay'),
+    totalRevenue: document.getElementById('totalRevenue'),
+    totalCostAggregated: document.getElementById('totalCostAggregated'),
+    totalMarginAggregated: document.getElementById('totalMarginAggregated'),
+    roi: document.getElementById('roi'),
     scenariosTable: document.getElementById('scenariosTable'),
     optimizationResults: document.getElementById('optimizationResults'),
     sensitivityAnalysis: document.getElementById('sensitivityAnalysis')
@@ -37,6 +45,9 @@ class PricingCalculator {
         this.importTax = parseFloat(params.importTax) || 0;
         this.manufacturerMargin = parseFloat(params.manufacturerMargin) || 0;
         this.distributionMargin = parseFloat(params.distributionMargin) || 0;
+        this.distributionMarkup = parseFloat(params.distributionMarkup) || 0;
+        this.useMarkup = params.useMarkup || false;
+        this.quantity = parseInt(params.quantity) || 1;
         this.competitorPrice = parseFloat(params.competitorPrice) || 0;
         this.marketShare = parseFloat(params.marketShare) || 0;
         this.priceElasticity = parseFloat(params.priceElasticity) || 1;
@@ -52,16 +63,48 @@ class PricingCalculator {
         // Costo total
         const totalCost = baseCost + importTaxAmount;
 
-        // Precio del fabricante (costo total + margen del fabricante)
-        const manufacturerPrice = totalCost * (1 + this.manufacturerMargin / 100);
+        // Precio del fabricante usando fórmula correcta de margen
+        // Margen sobre precio de venta: Precio = Costo / (1 - Margen%)
+        let manufacturerPrice;
+        if (this.manufacturerMargin >= 100) {
+            // Evitar división por cero o negativos
+            manufacturerPrice = totalCost * 2; // Fallback
+        } else {
+            manufacturerPrice = totalCost / (1 - this.manufacturerMargin / 100);
+        }
 
-        // Precio final al cliente (precio fabricante + margen de distribución)
-        const finalPrice = manufacturerPrice * (1 + this.distributionMargin / 100);
+        // Precio final al cliente
+        let finalPrice;
+        if (this.useMarkup) {
+            // Markup: margen sobre costo
+            // Precio = Costo * (1 + Markup%)
+            finalPrice = manufacturerPrice * (1 + this.distributionMarkup / 100);
+        } else {
+            // Margen: sobre precio de venta
+            // Precio = Costo / (1 - Margen%)
+            if (this.distributionMargin >= 100) {
+                finalPrice = manufacturerPrice * 2; // Fallback
+            } else {
+                finalPrice = manufacturerPrice / (1 - this.distributionMargin / 100);
+            }
+        }
 
         // Márgenes en valor absoluto
         const manufacturerMarginAmount = manufacturerPrice - totalCost;
         const distributionMarginAmount = finalPrice - manufacturerPrice;
         const totalMarginAmount = manufacturerMarginAmount + distributionMarginAmount;
+
+        // Verificar los porcentajes reales
+        const actualManufacturerMarginPercent = (manufacturerMarginAmount / manufacturerPrice) * 100;
+        const actualDistributionMarginPercent = this.useMarkup
+            ? (distributionMarginAmount / manufacturerPrice) * 100  // Markup sobre costo
+            : (distributionMarginAmount / finalPrice) * 100;         // Margen sobre precio
+
+        // Métricas agregadas
+        const totalRevenue = finalPrice * this.quantity;
+        const totalCostAggregated = totalCost * this.quantity;
+        const totalMarginAggregated = totalMarginAmount * this.quantity;
+        const roi = totalCostAggregated > 0 ? (totalMarginAggregated / totalCostAggregated) * 100 : 0;
 
         // Análisis de competencia
         const competitorDiff = finalPrice - this.competitorPrice;
@@ -83,6 +126,13 @@ class PricingCalculator {
             manufacturerMarginAmount,
             distributionMarginAmount,
             totalMarginAmount,
+            actualManufacturerMarginPercent,
+            actualDistributionMarginPercent,
+            quantity: this.quantity,
+            totalRevenue,
+            totalCostAggregated,
+            totalMarginAggregated,
+            roi,
             competitorDiff,
             competitorDiffPercent,
             competitivenessIndex,
@@ -124,7 +174,10 @@ class PricingCalculator {
 
         // Estrategia 4: Maximizar participación de mercado (precio más agresivo)
         const aggressivePrice = this.competitorPrice * 0.90;
-        const strategy4 = this.calculateOptimalDistribution(totalCost, aggressivePrice, 0.5, 0.5);
+        const aggressiveFeasible = aggressivePrice > totalCost;
+        const strategy4 = aggressiveFeasible
+            ? this.calculateOptimalDistribution(totalCost, aggressivePrice, 0.5, 0.5)
+            : null;
 
         return {
             feasible: true,
@@ -147,12 +200,17 @@ class PricingCalculator {
         const manufacturerPrice = totalCost + manufacturerMarginAmount;
         const finalPrice = manufacturerPrice + distributorMarginAmount;
 
-        const manufacturerMarginPercent = (manufacturerMarginAmount / totalCost) * 100;
-        const distributorMarginPercent = (distributorMarginAmount / manufacturerPrice) * 100;
+        // Calcular porcentajes de margen correctamente (margen sobre precio de venta)
+        const manufacturerMarginPercent = (manufacturerMarginAmount / manufacturerPrice) * 100;
+        const distributorMarginPercent = (distributorMarginAmount / finalPrice) * 100;
+
+        // También calcular markup (margen sobre costo) para referencia
+        const distributorMarkupPercent = (distributorMarginAmount / manufacturerPrice) * 100;
 
         return {
             manufacturerMargin: manufacturerMarginPercent,
             distributorMargin: distributorMarginPercent,
+            distributorMarkup: distributorMarkupPercent,
             manufacturerPrice,
             finalPrice,
             totalMargin: totalMargin,
@@ -170,6 +228,9 @@ function getCurrentInputs() {
         importTax: elements.importTax.value,
         manufacturerMargin: elements.manufacturerMargin.value,
         distributionMargin: elements.distributionMargin.value,
+        distributionMarkup: elements.distributionMarkup.value,
+        useMarkup: elements.useMarkup.checked,
+        quantity: elements.quantity.value,
         competitorPrice: elements.competitorPrice.value,
         marketShare: elements.marketShare.value,
         priceElasticity: elements.priceElasticity.value
@@ -195,6 +256,13 @@ function displayResults(results) {
     elements.manufacturerPrice.textContent = `$${results.manufacturerPrice.toFixed(2)}`;
     elements.finalPrice.textContent = `$${results.finalPrice.toFixed(2)}`;
     elements.totalMarginAmount.textContent = `$${results.totalMarginAmount.toFixed(2)}`;
+
+    // Métricas agregadas
+    elements.quantityDisplay.textContent = results.quantity.toLocaleString();
+    elements.totalRevenue.textContent = `$${results.totalRevenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    elements.totalCostAggregated.textContent = `$${results.totalCostAggregated.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    elements.totalMarginAggregated.textContent = `$${results.totalMarginAggregated.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    elements.roi.textContent = `${results.roi.toFixed(2)}%`;
 
     const diffClass = results.competitorDiff > 0 ? 'negative' : 'positive';
     const diffSign = results.competitorDiff > 0 ? '+' : '';
@@ -282,7 +350,9 @@ function displayScenariosTable() {
                     <th>Imp. Import.</th>
                     <th>Margen Fab.</th>
                     <th>Margen Dist.</th>
+                    <th>Cantidad</th>
                     <th>Precio Final</th>
+                    <th>Revenue Total</th>
                     <th>vs Competencia</th>
                     <th>Competitividad</th>
                     <th>Acción</th>
@@ -302,8 +372,10 @@ function displayScenariosTable() {
                 <td>$${parseFloat(scenario.inputs.freight).toFixed(2)}</td>
                 <td>${parseFloat(scenario.inputs.importTax).toFixed(1)}%</td>
                 <td>${parseFloat(scenario.inputs.manufacturerMargin).toFixed(1)}%</td>
-                <td>${parseFloat(scenario.inputs.distributionMargin).toFixed(1)}%</td>
+                <td>${scenario.inputs.useMarkup ? parseFloat(scenario.inputs.distributionMarkup).toFixed(1) + '% (M)' : parseFloat(scenario.inputs.distributionMargin).toFixed(1) + '%'}</td>
+                <td>${parseInt(scenario.inputs.quantity).toLocaleString()}</td>
                 <td><strong>$${scenario.results.finalPrice.toFixed(2)}</strong></td>
+                <td>$${scenario.results.totalRevenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                 <td class="${diffClass}">${diffSign}$${scenario.results.competitorDiff.toFixed(2)}</td>
                 <td>${scenario.results.competitivenessIndex.toFixed(2)}</td>
                 <td><button class="scenario-delete" onclick="deleteScenario(${scenario.id})">Eliminar</button></td>
@@ -369,12 +441,14 @@ function optimizeMargins() {
     );
 
     // Estrategia Agresiva
-    html += createOptimizationCard(
-        'Estrategia Agresiva (90% vs competencia)',
-        'Maximiza participación de mercado',
-        optimization.strategies.aggressive,
-        true
-    );
+    if (optimization.strategies.aggressive) {
+        html += createOptimizationCard(
+            'Estrategia Agresiva (90% vs competencia)',
+            'Maximiza participación de mercado',
+            optimization.strategies.aggressive,
+            true
+        );
+    }
 
     elements.optimizationResults.innerHTML = html;
 }
@@ -389,12 +463,16 @@ function createOptimizationCard(title, description, strategy, isAgressive = fals
             <h3>${title}</h3>
             <p style="opacity: 0.9; margin-bottom: 15px; font-size: 0.9rem;">${description}</p>
             <div class="opt-item">
-                <div class="opt-label">Margen Fabricante:</div>
+                <div class="opt-label">Margen Fabricante (sobre venta):</div>
                 <div class="opt-value">${strategy.manufacturerMargin.toFixed(2)}%</div>
             </div>
             <div class="opt-item">
-                <div class="opt-label">Margen Distribuidor:</div>
+                <div class="opt-label">Margen Distribuidor (sobre venta):</div>
                 <div class="opt-value">${strategy.distributorMargin.toFixed(2)}%</div>
+            </div>
+            <div class="opt-item">
+                <div class="opt-label">Markup Distribuidor (sobre costo):</div>
+                <div class="opt-value">${strategy.distributorMarkup.toFixed(2)}%</div>
             </div>
             <div class="opt-item">
                 <div class="opt-label">Precio Final:</div>
@@ -415,7 +493,7 @@ function displaySensitivityAnalysis(inputs) {
         { key: 'freight', label: 'Flete' },
         { key: 'importTax', label: 'Impuestos Import.' },
         { key: 'manufacturerMargin', label: 'Margen Fabricante' },
-        { key: 'distributionMargin', label: 'Margen Distribuidor' }
+        { key: inputs.useMarkup ? 'distributionMarkup' : 'distributionMargin', label: inputs.useMarkup ? 'Markup Distribuidor' : 'Margen Distribuidor' }
     ];
 
     let html = '';
@@ -457,6 +535,25 @@ function displaySensitivityAnalysis(inputs) {
     elements.sensitivityAnalysis.innerHTML = html;
 }
 
+// Sincronizar margen y markup
+function syncMarginMarkup(sourceIsMargin) {
+    if (sourceIsMargin) {
+        // Convertir margen (sobre venta) a markup (sobre costo)
+        // Markup = Margen / (1 - Margen)
+        const margin = parseFloat(elements.distributionMargin.value) / 100;
+        if (margin < 1) {
+            const markup = (margin / (1 - margin)) * 100;
+            elements.distributionMarkup.value = markup.toFixed(2);
+        }
+    } else {
+        // Convertir markup (sobre costo) a margen (sobre venta)
+        // Margen = Markup / (1 + Markup)
+        const markup = parseFloat(elements.distributionMarkup.value) / 100;
+        const margin = (markup / (1 + markup)) * 100;
+        elements.distributionMargin.value = margin.toFixed(2);
+    }
+}
+
 // Event Listeners
 elements.calculateBtn.addEventListener('click', calculatePrice);
 elements.addScenarioBtn.addEventListener('click', addScenario);
@@ -471,6 +568,24 @@ elements.showSensitivity.addEventListener('change', (e) => {
     }
 });
 
+// Sincronizar margen y markup cuando cambian
+elements.distributionMargin.addEventListener('input', () => {
+    if (!elements.useMarkup.checked) {
+        syncMarginMarkup(true);
+    }
+});
+
+elements.distributionMarkup.addEventListener('input', () => {
+    if (elements.useMarkup.checked) {
+        syncMarginMarkup(false);
+    }
+});
+
+// Cambiar modo entre margen y markup
+elements.useMarkup.addEventListener('change', () => {
+    calculatePrice();
+});
+
 // Auto-calcular cuando cambian los inputs
 const autoCalculateInputs = [
     elements.manufacturingCost,
@@ -478,6 +593,8 @@ const autoCalculateInputs = [
     elements.importTax,
     elements.manufacturerMargin,
     elements.distributionMargin,
+    elements.distributionMarkup,
+    elements.quantity,
     elements.competitorPrice,
     elements.marketShare,
     elements.priceElasticity

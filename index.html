@@ -41,6 +41,29 @@
                 <div class="input-group">
                     <label for="distributionMargin">Margen del Canal de Distribución (%)</label>
                     <input type="number" id="distributionMargin" step="0.01" value="25" min="0" max="100">
+                    <small>Margen sobre precio de venta</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="distributionMarkup">Markup del Canal de Distribución (%)</label>
+                    <input type="number" id="distributionMarkup" step="0.01" value="33.33" min="0">
+                    <small>Margen sobre costo (alternativa al margen sobre venta)</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="useMarkup">Usar Markup en lugar de Margen</label>
+                    <label style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                        <input type="checkbox" id="useMarkup" style="width: auto;">
+                        <span style="font-weight: normal;">Activar para calcular con markup sobre costo</span>
+                    </label>
+                </div>
+
+                <h3>Volumen de Venta</h3>
+
+                <div class="input-group">
+                    <label for="quantity">Cantidad de Productos</label>
+                    <input type="number" id="quantity" step="1" value="1000" min="1">
+                    <small>Unidades a vender</small>
                 </div>
 
                 <h3>Variables de Competencia</h3>
@@ -100,6 +123,30 @@
 
                 <h3>Desglose de Costos</h3>
                 <div id="costBreakdown" class="breakdown-chart"></div>
+
+                <h3>Métricas Agregadas</h3>
+                <div class="results-card">
+                    <div class="result-item">
+                        <span class="label">Cantidad:</span>
+                        <span class="value" id="quantityDisplay">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Revenue Total:</span>
+                        <span class="value" id="totalRevenue">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Costo Total Agregado:</span>
+                        <span class="value" id="totalCostAggregated">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Margen Total Agregado:</span>
+                        <span class="value" id="totalMarginAggregated">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">ROI (%):</span>
+                        <span class="value" id="roi">0.00%</span>
+                    </div>
+                </div>
             </section>
         </div>
 
