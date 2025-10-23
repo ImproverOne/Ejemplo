@@ -66,22 +66,49 @@
                     <small>Unidades a vender</small>
                 </div>
 
-                <h3>Variables de Competencia</h3>
+                <h3>Variables de Competencia y Mercado</h3>
 
                 <div class="input-group">
-                    <label for="competitorPrice">Precio de Competencia ($)</label>
+                    <label for="competitorPrice">
+                        Precio de Competencia ($)
+                        <span class="info-icon" data-tooltip="competitor-price">ⓘ</span>
+                    </label>
                     <input type="number" id="competitorPrice" step="0.01" value="200" min="0">
+                    <small><strong>Qué es:</strong> Precio promedio de productos similares en el mercado</small>
+                    <small><strong>Impacto:</strong> Si tu precio es mayor, reduces ventas potenciales; si es menor, ganas participación</small>
                 </div>
 
                 <div class="input-group">
-                    <label for="marketShare">Participación de Mercado Deseada (%)</label>
+                    <label for="marketShare">
+                        Participación de Mercado Deseada (%)
+                        <span class="info-icon" data-tooltip="market-share">ⓘ</span>
+                    </label>
                     <input type="number" id="marketShare" step="0.01" value="20" min="0" max="100">
+                    <small><strong>Qué es:</strong> Porcentaje del mercado total que esperas capturar</small>
+                    <small><strong>Impacto:</strong> Mayor participación requiere precios más competitivos; menor participación permite márgenes más altos</small>
                 </div>
 
                 <div class="input-group">
-                    <label for="priceElasticity">Elasticidad de Precio</label>
+                    <label for="priceElasticity">
+                        Elasticidad de Precio
+                        <span class="info-icon" data-tooltip="price-elasticity">ⓘ</span>
+                    </label>
                     <input type="number" id="priceElasticity" step="0.1" value="1.5" min="0">
-                    <small>Mayor valor = mayor sensibilidad al precio</small>
+                    <small><strong>Qué es:</strong> Sensibilidad de los clientes ante cambios de precio (0.5=baja, 1.0=media, 2.0+=alta)</small>
+                    <small><strong>Impacto:</strong> Alta elasticidad = pequeños aumentos de precio reducen ventas significativamente</small>
+                </div>
+
+                <div class="help-box">
+                    <h4>💡 Guía de Interpretación</h4>
+                    <div class="help-content">
+                        <p><strong>Índice de Competitividad:</strong> Métrica que combina precio, elasticidad y participación de mercado</p>
+                        <ul>
+                            <li><strong class="positive">&lt; 1.0 = Excelente:</strong> Posición muy competitiva, bajo riesgo</li>
+                            <li><strong class="positive">1.0-2.0 = Buena:</strong> Posición competitiva, riesgo moderado</li>
+                            <li><strong>2.0-3.0 = Regular:</strong> Requiere atención, riesgo medio-alto</li>
+                            <li><strong class="negative">&gt; 3.0 = Baja:</strong> Alta vulnerabilidad, acción inmediata necesaria</li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="button-group">
@@ -147,6 +174,9 @@
                         <span class="value" id="roi">0.00%</span>
                     </div>
                 </div>
+
+                <h3>Análisis de Riesgo y Recomendaciones</h3>
+                <div id="riskAnalysis" class="risk-analysis-container"></div>
             </section>
         </div>
 

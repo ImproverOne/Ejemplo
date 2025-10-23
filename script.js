@@ -32,6 +32,7 @@ const elements = {
     totalCostAggregated: document.getElementById('totalCostAggregated'),
     totalMarginAggregated: document.getElementById('totalMarginAggregated'),
     roi: document.getElementById('roi'),
+    riskAnalysis: document.getElementById('riskAnalysis'),
     scenariosTable: document.getElementById('scenariosTable'),
     optimizationResults: document.getElementById('optimizationResults'),
     sensitivityAnalysis: document.getElementById('sensitivityAnalysis')
@@ -291,6 +292,7 @@ function displayResults(results) {
     elements.competitiveness.innerHTML = `<span class="${competitivenessClass}">${competitivenessText} (${results.competitivenessIndex.toFixed(2)})</span>`;
 
     displayCostBreakdown(results.breakdown, results.finalPrice);
+    displayRiskAnalysis(results);
 }
 
 function displayCostBreakdown(breakdown, finalPrice) {
@@ -316,6 +318,135 @@ function displayCostBreakdown(breakdown, finalPrice) {
     });
 
     elements.costBreakdown.innerHTML = html;
+}
+
+function displayRiskAnalysis(results) {
+    const inputs = getCurrentInputs();
+    let html = '';
+
+    // Análisis de competitividad
+    const competitivenessIndex = results.competitivenessIndex;
+    const priceDiff = results.competitorDiff;
+    const priceDiffPercent = results.competitorDiffPercent;
+
+    let riskLevel = '';
+    let riskClass = '';
+    let riskIcon = '';
+    let recommendations = [];
+
+    // Determinar nivel de riesgo basado en competitividad
+    if (competitivenessIndex < 1) {
+        riskLevel = 'Bajo';
+        riskClass = 'risk-low';
+        riskIcon = '✅';
+        recommendations = [
+            'Tu posición es muy competitiva. Mantén la calidad del servicio.',
+            'Considera aumentar ligeramente los márgenes si el valor lo justifica.',
+            'Monitorea regularmente a la competencia para mantener la ventaja.'
+        ];
+    } else if (competitivenessIndex < 2) {
+        riskLevel = 'Moderado';
+        riskClass = 'risk-moderate';
+        riskIcon = '⚠️';
+        recommendations = [
+            'Posición competitiva pero requiere monitoreo constante.',
+            'Evalúa oportunidades de diferenciación (calidad, servicio, marca).',
+            'Considera estrategias de fidelización de clientes.'
+        ];
+    } else if (competitivenessIndex < 3) {
+        riskLevel = 'Alto';
+        riskClass = 'risk-high';
+        riskIcon = '⚠️';
+        recommendations = [
+            'URGENTE: Revisa tu estructura de costos y márgenes.',
+            'Considera reducir precio o aumentar valor percibido.',
+            'Evalúa negociar mejores términos con proveedores.',
+            'Analiza si el mercado objetivo es el correcto.'
+        ];
+    } else {
+        riskLevel = 'Crítico';
+        riskClass = 'risk-critical';
+        riskIcon = '🚨';
+        recommendations = [
+            'ACCIÓN INMEDIATA REQUERIDA: Posición altamente vulnerable.',
+            'Reduce márgenes inmediatamente o busca mercados alternativos.',
+            'Optimiza toda la cadena de costos (fabricación, logística).',
+            'Considera alianzas estratégicas o economías de escala.',
+            'Evalúa viabilidad del producto en el mercado actual.'
+        ];
+    }
+
+    html += `<div class="risk-card ${riskClass}">`;
+    html += `<div class="risk-header">`;
+    html += `<span class="risk-icon">${riskIcon}</span>`;
+    html += `<h4>Nivel de Riesgo: ${riskLevel}</h4>`;
+    html += `</div>`;
+
+    // Análisis de precio vs competencia
+    html += `<div class="risk-section">`;
+    html += `<h5>Análisis de Precio</h5>`;
+    if (priceDiff > 0) {
+        const percentOverCompetitor = Math.abs(priceDiffPercent);
+        if (percentOverCompetitor > 20) {
+            html += `<p class="risk-warning">⚠️ Tu precio es <strong>${percentOverCompetitor.toFixed(1)}% más alto</strong> que la competencia. Alto riesgo de pérdida de ventas.</p>`;
+        } else if (percentOverCompetitor > 10) {
+            html += `<p class="risk-moderate">⚠️ Tu precio es <strong>${percentOverCompetitor.toFixed(1)}% más alto</strong> que la competencia. Riesgo moderado.</p>`;
+        } else {
+            html += `<p class="risk-info">Tu precio es <strong>${percentOverCompetitor.toFixed(1)}% más alto</strong> que la competencia. Diferencia manejable si ofreces valor adicional.</p>`;
+        }
+    } else {
+        const percentUnderCompetitor = Math.abs(priceDiffPercent);
+        if (percentUnderCompetitor > 15) {
+            html += `<p class="risk-info">💡 Tu precio es <strong>${percentUnderCompetitor.toFixed(1)}% más bajo</strong> que la competencia. Excelente para ganar participación, pero verifica que los márgenes sean sostenibles.</p>`;
+        } else {
+            html += `<p class="risk-success">✅ Tu precio es <strong>${percentUnderCompetitor.toFixed(1)}% más bajo</strong> que la competencia. Posición competitiva fuerte.</p>`;
+        }
+    }
+    html += `</div>`;
+
+    // Análisis de elasticidad
+    html += `<div class="risk-section">`;
+    html += `<h5>Sensibilidad del Mercado</h5>`;
+    const elasticity = parseFloat(inputs.priceElasticity);
+    if (elasticity < 0.5) {
+        html += `<p class="risk-success">✅ Baja elasticidad (${elasticity}): Los clientes son poco sensibles al precio. Puedes mantener márgenes más altos.</p>`;
+    } else if (elasticity < 1.0) {
+        html += `<p class="risk-info">Elasticidad moderada (${elasticity}): Sensibilidad normal al precio. Mantén competitividad razonable.</p>`;
+    } else if (elasticity < 2.0) {
+        html += `<p class="risk-moderate">⚠️ Alta elasticidad (${elasticity}): Los clientes son muy sensibles al precio. Pequeños aumentos pueden reducir ventas significativamente.</p>`;
+    } else {
+        html += `<p class="risk-warning">⚠️ Elasticidad muy alta (${elasticity}): Mercado extremadamente sensible al precio. Evita aumentos de precio.</p>`;
+    }
+    html += `</div>`;
+
+    // Análisis de participación de mercado
+    html += `<div class="risk-section">`;
+    html += `<h5>Objetivo de Participación de Mercado</h5>`;
+    const marketShare = parseFloat(inputs.marketShare);
+    if (marketShare < 10) {
+        html += `<p class="risk-info">Objetivo de nicho (${marketShare}%): Permite márgenes más altos con menos volumen.</p>`;
+    } else if (marketShare < 25) {
+        html += `<p class="risk-info">Objetivo moderado (${marketShare}%): Balance entre precio y volumen requerido.</p>`;
+    } else if (marketShare < 40) {
+        html += `<p class="risk-moderate">⚠️ Objetivo ambicioso (${marketShare}%): Requiere precios muy competitivos y fuerte diferenciación.</p>`;
+    } else {
+        html += `<p class="risk-warning">⚠️ Objetivo de liderazgo (${marketShare}%): Requiere estrategia agresiva de precio o ventaja competitiva significativa.</p>`;
+    }
+    html += `</div>`;
+
+    // Recomendaciones
+    html += `<div class="risk-section">`;
+    html += `<h5>Recomendaciones</h5>`;
+    html += `<ul class="recommendations-list">`;
+    recommendations.forEach(rec => {
+        html += `<li>${rec}</li>`;
+    });
+    html += `</ul>`;
+    html += `</div>`;
+
+    html += `</div>`;
+
+    elements.riskAnalysis.innerHTML = html;
 }
 
 function addScenario() {
