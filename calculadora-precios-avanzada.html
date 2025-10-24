@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Avanzada de Precios con Análisis de Competitividad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.2em;
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 12px;
+            line-height: 18px;
+            cursor: help;
+            position: relative;
+        }
+
+        .info-icon:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            white-space: nowrap;
+            font-size: 11px;
+            z-index: 1000;
+            max-width: 300px;
+            white-space: normal;
+            width: max-content;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .results {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .result-value.highlight {
+            color: #667eea;
+            font-size: 1.3em;
+        }
+
+        .result-value.success {
+            color: #28a745;
+        }
+
+        .result-value.warning {
+            color: #ffc107;
+        }
+
+        .result-value.danger {
+            color: #dc3545;
+        }
+
+        .scenarios-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .scenario-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .scenario-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .scenario-card.active {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .scenario-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .scenario-card .price {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .scenario-card .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .optimization-results {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6f0 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .optimization-results h4 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .competitive-analysis {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .competitive-metric {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .metric-label {
+            flex: 1;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .metric-bar {
+            flex: 2;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .recommendations {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .recommendations li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+
+        .price-breakdown {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .price-breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.95em;
+        }
+
+        .price-breakdown-item.total {
+            border-top: 2px solid #667eea;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #667eea;
+        }
+
+        .chart-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .bar-chart {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            height: 200px;
+            padding: 10px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea 0%, #764ba2 100%);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            min-height: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: #667eea;
+        }
+
+        .bar-label {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.85em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Calculadora Avanzada de Precios</h1>
+            <p>Análisis de Competitividad y Optimización de Márgenes</p>
+        </header>
+
+        <div class="main-content">
+            <!-- SECCIÓN 1: COSTOS BASE -->
+            <div class="section">
+                <h2>
+                    💰 Costos Base
+                    <span class="info-icon" data-tooltip="Ingrese todos los costos directos del producto">?</span>
+                </h2>
+
+                <div class="form-group">
+                    <label>
+                        Costo de Fabricación ($)
+                        <span class="info-icon" data-tooltip="Costo directo de producción del producto">?</span>
+                    </label>
+                    <input type="number" id="costoFabricacion" value="100" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Flete ($)
+                        <span class="info-icon" data-tooltip="Costo de transporte y logística">?</span>
+                    </label>
+                    <input type="number" id="flete" value="10" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Impuestos de Importación (%)
+                        <span class="info-icon" data-tooltip="Porcentaje de impuestos y aranceles aplicados">?</span>
+                    </label>
+                    <input type="number" id="impuestos" value="15" min="0" max="100" step="0.1">
+                </div>
+
+                <div class="results">
+                    <div class="result-item">
+                        <span class="result-label">Costo Total Base:</span>
+                        <span class="result-value" id="costoTotalBase">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: MÁRGENES -->
+            <div class="section">
+                <h2>
+                    📊 Márgenes de Ganancia
+                    <span class="info-icon" data-tooltip="Configure los márgenes de ganancia para fabricante y canal">?</span>
+                </h2>
+
+                <div class="form-group">
+                    <label>
+                        Margen Fabricante (%)
+                        <span class="info-icon" data-tooltip="Porcentaje de ganancia del fabricante sobre el costo base">?</span>
+                    </label>
+                    <input type="number" id="margenFabricante" value="30" min="0" max="300" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Margen Canal Distribución (%)
+                        <span class="info-icon" data-tooltip="Porcentaje de ganancia del distribuidor sobre el precio del fabricante">?</span>
+                    </label>
+                    <input type="number" id="margenCanal" value="25" min="0" max="300" step="0.1">
+                </div>
+
+                <div class="results">
+                    <div class="result-item">
+                        <span class="result-label">Precio Fabricante:</span>
+                        <span class="result-value" id="precioFabricante">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Precio Final Cliente:</span>
+                        <span class="result-value highlight" id="precioFinal">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: VARIABLES DE COMPETITIVIDAD -->
+            <div class="section full-width">
+                <h2>
+                    🎯 Análisis de Competitividad del Mercado
+                    <span class="info-icon" data-tooltip="Evalúe la posición competitiva considerando múltiples factores de mercado">?</span>
+                </h2>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('competencia')">Competencia</button>
+                    <button class="tab" onclick="switchTab('mercado')">Mercado</button>
+                    <button class="tab" onclick="switchTab('valor')">Valor Percibido</button>
+                </div>
+
+                <!-- TAB: COMPETENCIA -->
+                <div id="tab-competencia" class="tab-content active">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>
+                                Precio Promedio Competidores ($)
+                                <span class="info-icon" data-tooltip="Precio promedio de productos similares en el mercado">?</span>
+                            </label>
+                            <input type="number" id="precioCompetencia" value="180" min="0" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Número de Competidores Directos
+                                <span class="info-icon" data-tooltip="Cantidad de competidores que ofrecen productos similares">?</span>
+                            </label>
+                            <input type="number" id="numeroCompetidores" value="5" min="1" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Intensidad Competitiva (1-10)
+                                <span class="info-icon" data-tooltip="Nivel de agresividad competitiva: 1=Baja, 10=Muy Alta">?</span>
+                            </label>
+                            <input type="number" id="intensidadCompetitiva" value="6" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Barreras de Entrada (1-10)
+                                <span class="info-icon" data-tooltip="Dificultad para nuevos competidores: 1=Fácil entrada, 10=Muy difícil">?</span>
+                            </label>
+                            <input type="number" id="barrerasEntrada" value="5" min="1" max="10" step="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: MERCADO -->
+                <div id="tab-mercado" class="tab-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>
+                                Participación Actual del Mercado (%)
+                                <span class="info-icon" data-tooltip="Su participación actual en el mercado total">?</span>
+                            </label>
+                            <input type="number" id="participacionActual" value="10" min="0" max="100" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Participación Objetivo (%)
+                                <span class="info-icon" data-tooltip="Meta de participación de mercado que desea alcanzar">?</span>
+                            </label>
+                            <input type="number" id="participacionObjetivo" value="15" min="0" max="100" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Elasticidad Precio-Demanda
+                                <span class="info-icon" data-tooltip="Sensibilidad de la demanda al precio: <1=Inelástico, >1=Elástico">?</span>
+                            </label>
+                            <input type="number" id="elasticidad" value="1.2" min="0" max="5" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Tasa de Crecimiento del Mercado (% anual)
+                                <span class="info-icon" data-tooltip="Crecimiento anual esperado del mercado">?</span>
+                            </label>
+                            <input type="number" id="crecimientoMercado" value="8" min="-50" max="100" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Estacionalidad (1-10)
+                                <span class="info-icon" data-tooltip="Impacto de la estacionalidad: 1=Sin estacionalidad, 10=Muy estacional">?</span>
+                            </label>
+                            <input type="number" id="estacionalidad" value="3" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Poder de Negociación Clientes (1-10)
+                                <span class="info-icon" data-tooltip="Capacidad de los clientes para negociar: 1=Bajo, 10=Muy Alto">?</span>
+                            </label>
+                            <input type="number" id="poderClientes" value="6" min="1" max="10" step="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: VALOR PERCIBIDO -->
+                <div id="tab-valor" class="tab-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>
+                                Índice de Valor Percibido (1-10)
+                                <span class="info-icon" data-tooltip="Percepción de calidad/valor: 1=Bajo valor, 10=Premium">?</span>
+                            </label>
+                            <input type="number" id="valorPercibido" value="7" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Poder de Marca (1-10)
+                                <span class="info-icon" data-tooltip="Fortaleza de la marca: 1=Desconocida, 10=Líder de mercado">?</span>
+                            </label>
+                            <input type="number" id="poderMarca" value="6" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Calidad vs Competencia (1-10)
+                                <span class="info-icon" data-tooltip="Calidad relativa: 1=Inferior, 5=Similar, 10=Superior">?</span>
+                            </label>
+                            <input type="number" id="calidadRelativa" value="7" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Innovación del Producto (1-10)
+                                <span class="info-icon" data-tooltip="Nivel de innovación: 1=Commodity, 10=Altamente innovador">?</span>
+                            </label>
+                            <input type="number" id="innovacion" value="6" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Servicio Post-Venta (1-10)
+                                <span class="info-icon" data-tooltip="Calidad del servicio: 1=Básico, 10=Excepcional">?</span>
+                            </label>
+                            <input type="number" id="servicioPostVenta" value="7" min="1" max="10" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Diferenciación del Producto (1-10)
+                                <span class="info-icon" data-tooltip="Nivel de diferenciación: 1=Commoditizado, 10=Único">?</span>
+                            </label>
+                            <input type="number" id="diferenciacion" value="6" min="1" max="10" step="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calcular()" style="margin-top: 20px; width: 100%;">
+                    🔄 Calcular y Analizar Competitividad
+                </button>
+
+                <!-- RESULTADOS DE COMPETITIVIDAD -->
+                <div class="competitive-analysis" id="competitiveAnalysis" style="display: none;">
+                    <h3>📈 Análisis Competitivo</h3>
+
+                    <div class="competitive-metric">
+                        <span class="metric-label">Índice de Competitividad Global:</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="indiceCompetitividadBar">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="competitive-metric">
+                        <span class="metric-label">Posicionamiento de Precio:</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="posicionamientoPrecioBar">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="competitive-metric">
+                        <span class="metric-label">Atractivo de Mercado:</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="atractivoMercadoBar">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="competitive-metric">
+                        <span class="metric-label">Índice de Valor vs Precio:</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="valorPrecioBar">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="competitive-metric">
+                        <span class="metric-label">Potencial de Crecimiento:</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="potencialCrecimientoBar">0%</div>
+                        </div>
+                    </div>
+
+                    <div id="competitiveAlerts"></div>
+
+                    <!-- RECOMENDACIONES -->
+                    <div class="recommendations">
+                        <h4>💡 Recomendaciones Estratégicas</h4>
+                        <ul id="recommendationsList"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4: OPTIMIZACIÓN DE MÁRGENES -->
+            <div class="section full-width">
+                <h2>
+                    ⚡ Optimización de Márgenes
+                    <span class="info-icon" data-tooltip="Encuentre los márgenes óptimos considerando restricciones y objetivos">?</span>
+                </h2>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>
+                            Precio Objetivo Máximo ($)
+                            <span class="info-icon" data-tooltip="Precio máximo que el mercado puede soportar">?</span>
+                        </label>
+                        <input type="number" id="precioObjetivoMax" value="200" min="0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Margen Mínimo Fabricante (%)
+                            <span class="info-icon" data-tooltip="Margen mínimo aceptable para el fabricante">?</span>
+                        </label>
+                        <input type="number" id="margenMinFabricante" value="20" min="0" max="100" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Margen Mínimo Canal (%)
+                            <span class="info-icon" data-tooltip="Margen mínimo aceptable para el canal">?</span>
+                        </label>
+                        <input type="number" id="margenMinCanal" value="15" min="0" max="100" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Volumen Esperado (unidades)
+                            <span class="info-icon" data-tooltip="Volumen de ventas proyectado">?</span>
+                        </label>
+                        <input type="number" id="volumenEsperado" value="1000" min="1" step="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Objetivo de Optimización
+                            <span class="info-icon" data-tooltip="¿Qué desea maximizar?">?</span>
+                        </label>
+                        <select id="objetivoOptimizacion">
+                            <option value="beneficio">Maximizar Beneficio Total</option>
+                            <option value="margenFab">Maximizar Margen Fabricante</option>
+                            <option value="margenCanal">Maximizar Margen Canal</option>
+                            <option value="competitividad">Maximizar Competitividad</option>
+                            <option value="equilibrado">Equilibrado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Estrategia de Precio
+                            <span class="info-icon" data-tooltip="Estrategia de posicionamiento en el mercado">?</span>
+                        </label>
+                        <select id="estrategiaPrecio">
+                            <option value="penetracion">Penetración (Precio Bajo)</option>
+                            <option value="competitivo">Competitivo</option>
+                            <option value="premium">Premium (Precio Alto)</option>
+                            <option value="descremado">Descremado Progresivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="optimizarMargenes()" style="margin-top: 20px; width: 100%;">
+                    ⚡ Optimizar Márgenes
+                </button>
+
+                <div class="optimization-results" id="optimizationResults" style="display: none;">
+                    <h4>🎯 Resultados de Optimización</h4>
+                    <div id="optimizationContent"></div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 5: GESTIÓN DE ESCENARIOS -->
+            <div class="section full-width">
+                <h2>
+                    📋 Comparación de Escenarios
+                    <span class="info-icon" data-tooltip="Guarde y compare diferentes configuraciones de precios">?</span>
+                </h2>
+
+                <div class="input-group">
+                    <input type="text" id="nombreEscenario" placeholder="Nombre del escenario (ej: Escenario Agresivo)">
+                    <button class="btn btn-secondary" onclick="guardarEscenario()">
+                        💾 Guardar Escenario Actual
+                    </button>
+                </div>
+
+                <div class="scenarios-container" id="scenariosContainer"></div>
+
+                <div id="scenarioComparison" style="display: none;">
+                    <h3 style="margin-top: 30px;">📊 Comparación Detallada</h3>
+                    <table class="comparison-table" id="comparisonTable"></table>
+
+                    <div class="chart-container">
+                        <h4>Comparación Visual de Precios</h4>
+                        <div class="bar-chart" id="priceChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 6: DESGLOSE DETALLADO -->
+            <div class="section full-width">
+                <h2>
+                    📑 Desglose Detallado de Costos y Márgenes
+                </h2>
+
+                <div class="price-breakdown" id="priceBreakdown">
+                    <p style="text-align: center; color: #999;">Realice un cálculo para ver el desglose detallado</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let escenarios = [];
+        let calculoActual = null;
+
+        // Función principal de cálculo
+        function calcular() {
+            // Obtener valores de costos
+            const costoFabricacion = parseFloat(document.getElementById('costoFabricacion').value) || 0;
+            const flete = parseFloat(document.getElementById('flete').value) || 0;
+            const impuestosPct = parseFloat(document.getElementById('impuestos').value) || 0;
+
+            // Obtener márgenes
+            const margenFabricante = parseFloat(document.getElementById('margenFabricante').value) || 0;
+            const margenCanal = parseFloat(document.getElementById('margenCanal').value) || 0;
+
+            // Calcular costos
+            const costoBase = costoFabricacion + flete;
+            const impuestosValor = costoBase * (impuestosPct / 100);
+            const costoTotalBase = costoBase + impuestosValor;
+
+            // Calcular precios con márgenes
+            const precioFabricante = costoTotalBase * (1 + margenFabricante / 100);
+            const precioFinal = precioFabricante * (1 + margenCanal / 100);
+
+            // Actualizar resultados básicos
+            document.getElementById('costoTotalBase').textContent = `$${costoTotalBase.toFixed(2)}`;
+            document.getElementById('precioFabricante').textContent = `$${precioFabricante.toFixed(2)}`;
+            document.getElementById('precioFinal').textContent = `$${precioFinal.toFixed(2)}`;
+
+            // Guardar cálculo actual
+            calculoActual = {
+                costoFabricacion,
+                flete,
+                impuestosPct,
+                costoBase,
+                impuestosValor,
+                costoTotalBase,
+                margenFabricante,
+                margenCanal,
+                precioFabricante,
+                precioFinal
+            };
+
+            // Análisis de competitividad
+            analizarCompetitividad(precioFinal);
+
+            // Mostrar desglose
+            mostrarDesglose();
+        }
+
+        // Función de análisis de competitividad
+        function analizarCompetitividad(precioFinal) {
+            // Obtener variables de competencia
+            const precioCompetencia = parseFloat(document.getElementById('precioCompetencia').value) || 0;
+            const numeroCompetidores = parseFloat(document.getElementById('numeroCompetidores').value) || 1;
+            const intensidadCompetitiva = parseFloat(document.getElementById('intensidadCompetitiva').value) || 5;
+            const barrerasEntrada = parseFloat(document.getElementById('barrerasEntrada').value) || 5;
+
+            // Variables de mercado
+            const participacionActual = parseFloat(document.getElementById('participacionActual').value) || 0;
+            const participacionObjetivo = parseFloat(document.getElementById('participacionObjetivo').value) || 0;
+            const elasticidad = parseFloat(document.getElementById('elasticidad').value) || 1;
+            const crecimientoMercado = parseFloat(document.getElementById('crecimientoMercado').value) || 0;
+            const estacionalidad = parseFloat(document.getElementById('estacionalidad').value) || 5;
+            const poderClientes = parseFloat(document.getElementById('poderClientes').value) || 5;
+
+            // Variables de valor
+            const valorPercibido = parseFloat(document.getElementById('valorPercibido').value) || 5;
+            const poderMarca = parseFloat(document.getElementById('poderMarca').value) || 5;
+            const calidadRelativa = parseFloat(document.getElementById('calidadRelativa').value) || 5;
+            const innovacion = parseFloat(document.getElementById('innovacion').value) || 5;
+            const servicioPostVenta = parseFloat(document.getElementById('servicioPostVenta').value) || 5;
+            const diferenciacion = parseFloat(document.getElementById('diferenciacion').value) || 5;
+
+            // CÁLCULOS DE ÍNDICES
+
+            // 1. Índice de Posicionamiento de Precio (IPP)
+            // Compara el precio con la competencia. 100% = precio igual, >100% = más caro, <100% = más barato
+            const diferenciaPrecio = ((precioFinal - precioCompetencia) / precioCompetencia) * 100;
+            let posicionamientoPrecio = 50; // Neutral
+
+            if (precioFinal < precioCompetencia) {
+                // Precio más bajo que competencia = mejor posicionamiento
+                posicionamientoPrecio = 50 + ((precioCompetencia - precioFinal) / precioCompetencia) * 50;
+                posicionamientoPrecio = Math.min(100, posicionamientoPrecio);
+            } else {
+                // Precio más alto = peor posicionamiento (pero puede justificarse con valor)
+                posicionamientoPrecio = 50 - ((precioFinal - precioCompetencia) / precioCompetencia) * 50;
+                posicionamientoPrecio = Math.max(0, posicionamientoPrecio);
+            }
+
+            // 2. Índice de Valor vs Precio (IVP)
+            // Evalúa si el valor percibido justifica el precio
+            const indiceValor = (valorPercibido + poderMarca + calidadRelativa + innovacion + servicioPostVenta + diferenciacion) / 6;
+            const valorPrecioIndex = (indiceValor / 10) * 100;
+
+            // Ajustar según diferencia de precio
+            let valorPrecio = valorPrecioIndex;
+            if (precioFinal > precioCompetencia) {
+                // Si somos más caros, necesitamos más valor para justificarlo
+                const sobreprecio = (precioFinal - precioCompetencia) / precioCompetencia;
+                valorPrecio = valorPrecioIndex * (1 - (sobreprecio * 0.3)); // Penalizar si el valor no justifica el sobreprecio
+            }
+            valorPrecio = Math.max(0, Math.min(100, valorPrecio));
+
+            // 3. Atractivo de Mercado (AM)
+            // Evalúa qué tan atractivo es el mercado
+            const factorCrecimiento = Math.min(100, (crecimientoMercado / 20) * 100); // 20% = 100 puntos
+            const factorBarreras = (barrerasEntrada / 10) * 100;
+            const factorIntensidad = 100 - ((intensidadCompetitiva / 10) * 100); // Menor intensidad = más atractivo
+            const factorEstacional = 100 - ((estacionalidad / 10) * 100); // Menos estacional = más atractivo
+
+            const atractivoMercado = (factorCrecimiento * 0.3 + factorBarreras * 0.25 + factorIntensidad * 0.25 + factorEstacional * 0.2);
+
+            // 4. Potencial de Crecimiento (PC)
+            // Evalúa el potencial de aumentar participación
+            const brechaParticipacion = participacionObjetivo - participacionActual;
+            const potencialBase = (brechaParticipacion / participacionObjetivo) * 100;
+
+            // Ajustar por factores de mercado
+            const facilitadoresCrecimiento = (
+                (100 - ((intensidadCompetitiva / 10) * 100)) * 0.3 +
+                (crecimientoMercado > 0 ? Math.min(100, crecimientoMercado * 5) : 0) * 0.3 +
+                valorPrecioIndex * 0.2 +
+                (100 - ((numeroCompetidores / 20) * 100)) * 0.2
+            );
+
+            const potencialCrecimiento = Math.min(100, (potencialBase + facilitadoresCrecimiento) / 2);
+
+            // 5. Índice de Competitividad Global (ICG)
+            // Promedio ponderado de todos los factores
+            const indiceCompetitividad = (
+                posicionamientoPrecio * 0.25 +
+                valorPrecio * 0.25 +
+                atractivoMercado * 0.20 +
+                potencialCrecimiento * 0.15 +
+                valorPrecioIndex * 0.15
+            );
+
+            // Actualizar barras visuales
+            actualizarBarra('indiceCompetitividadBar', indiceCompetitividad);
+            actualizarBarra('posicionamientoPrecioBar', posicionamientoPrecio);
+            actualizarBarra('atractivoMercadoBar', atractivoMercado);
+            actualizarBarra('valorPrecioBar', valorPrecio);
+            actualizarBarra('potencialCrecimientoBar', potencialCrecimiento);
+
+            // Generar alertas
+            generarAlertas(precioFinal, precioCompetencia, diferenciaPrecio, indiceCompetitividad, elasticidad, valorPrecio);
+
+            // Generar recomendaciones
+            generarRecomendaciones(precioFinal, precioCompetencia, indiceCompetitividad, valorPrecio,
+                                  participacionActual, participacionObjetivo, elasticidad, intensidadCompetitiva,
+                                  crecimientoMercado, poderClientes, valorPercibido);
+
+            // Mostrar sección de análisis
+            document.getElementById('competitiveAnalysis').style.display = 'block';
+        }
+
+        // Función para actualizar barras de métricas
+        function actualizarBarra(id, valor) {
+            const bar = document.getElementById(id);
+            const valorRedondeado = Math.round(valor);
+            bar.style.width = `${valorRedondeado}%`;
+            bar.textContent = `${valorRedondeado}%`;
+
+            // Cambiar color según el valor
+            if (valorRedondeado >= 70) {
+                bar.style.background = 'linear-gradient(90deg, #28a745 0%, #20c997 100%)';
+            } else if (valorRedondeado >= 40) {
+                bar.style.background = 'linear-gradient(90deg, #ffc107 0%, #fd7e14 100%)';
+            } else {
+                bar.style.background = 'linear-gradient(90deg, #dc3545 0%, #c82333 100%)';
+            }
+        }
+
+        // Función para generar alertas
+        function generarAlertas(precioFinal, precioCompetencia, diferenciaPrecio, indiceCompetitividad, elasticidad, valorPrecio) {
+            const alertsContainer = document.getElementById('competitiveAlerts');
+            let alertsHTML = '';
+
+            // Alerta de precio vs competencia
+            if (diferenciaPrecio > 15) {
+                alertsHTML += `
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Precio Alto:</strong> Su precio es ${diferenciaPrecio.toFixed(1)}% más alto que la competencia.
+                        ${elasticidad > 1.5 ? 'Dado que el mercado es elástico, esto podría reducir significativamente su demanda.' : ''}
+                    </div>
+                `;
+            } else if (diferenciaPrecio < -15) {
+                alertsHTML += `
+                    <div class="alert alert-info">
+                        <strong>💰 Precio Competitivo:</strong> Su precio es ${Math.abs(diferenciaPrecio).toFixed(1)}% más bajo que la competencia.
+                        Esto puede aumentar participación de mercado, pero verifique que sus márgenes sean sostenibles.
+                    </div>
+                `;
+            }
+
+            // Alerta de competitividad general
+            if (indiceCompetitividad >= 70) {
+                alertsHTML += `
+                    <div class="alert alert-success">
+                        <strong>✅ Excelente Posición Competitiva:</strong> Su índice de competitividad es ${indiceCompetitividad.toFixed(1)}%.
+                        Está bien posicionado para competir efectivamente.
+                    </div>
+                `;
+            } else if (indiceCompetitividad < 40) {
+                alertsHTML += `
+                    <div class="alert alert-danger">
+                        <strong>🔴 Posición Competitiva Débil:</strong> Su índice de competitividad es ${indiceCompetitividad.toFixed(1)}%.
+                        Considere revisar su estrategia de precios y propuesta de valor.
+                    </div>
+                `;
+            }
+
+            // Alerta de valor vs precio
+            if (valorPrecio < 50 && diferenciaPrecio > 0) {
+                alertsHTML += `
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Valor Insuficiente:</strong> Su propuesta de valor puede no justificar el precio premium.
+                        Considere mejorar la percepción de valor o ajustar el precio.
+                    </div>
+                `;
+            }
+
+            alertsContainer.innerHTML = alertsHTML;
+        }
+
+        // Función para generar recomendaciones
+        function generarRecomendaciones(precioFinal, precioCompetencia, indiceCompetitividad, valorPrecio,
+                                       participacionActual, participacionObjetivo, elasticidad, intensidadCompetitiva,
+                                       crecimientoMercado, poderClientes, valorPercibido) {
+            const recommendations = [];
+
+            // Recomendaciones basadas en precio
+            if (precioFinal > precioCompetencia * 1.1) {
+                if (valorPercibido >= 7) {
+                    recommendations.push("Su precio premium está justificado por su alto valor percibido. Refuerce su comunicación de valor.");
+                } else {
+                    recommendations.push("Considere reducir el precio o aumentar la percepción de valor mediante marketing y diferenciación.");
+                }
+            } else if (precioFinal < precioCompetencia * 0.9) {
+                recommendations.push("Su precio bajo puede aumentar volumen, pero asegúrese de mantener márgenes sostenibles a largo plazo.");
+            }
+
+            // Recomendaciones basadas en elasticidad
+            if (elasticidad > 1.5) {
+                recommendations.push("El mercado es altamente sensible al precio. Pequeños cambios en precio pueden tener gran impacto en demanda.");
+                if (precioFinal > precioCompetencia) {
+                    recommendations.push("En mercados elásticos, precios altos reducen demanda significativamente. Evalúe reducción de precio.");
+                }
+            } else if (elasticidad < 0.8) {
+                recommendations.push("El mercado es inelástico. Puede aumentar precios sin perder mucha demanda.");
+            }
+
+            // Recomendaciones basadas en participación
+            const brechaParticipacion = participacionObjetivo - participacionActual;
+            if (brechaParticipacion > 5) {
+                recommendations.push(`Para crecer ${brechaParticipacion.toFixed(1)}% en participación, considere estrategia de penetración con precios competitivos.`);
+            }
+
+            // Recomendaciones basadas en competencia
+            if (intensidadCompetitiva >= 7) {
+                recommendations.push("Alta intensidad competitiva requiere diferenciación clara. Evite competir solo en precio.");
+                recommendations.push("Invierta en servicio al cliente, innovación y construcción de marca para diferenciarse.");
+            }
+
+            // Recomendaciones basadas en crecimiento de mercado
+            if (crecimientoMercado > 10) {
+                recommendations.push("Mercado en alto crecimiento. Priorice ganar participación sobre maximizar márgenes a corto plazo.");
+            } else if (crecimientoMercado < 2) {
+                recommendations.push("Mercado maduro/estancado. Enfóquese en rentabilidad y retención de clientes existentes.");
+            }
+
+            // Recomendaciones basadas en poder de negociación
+            if (poderClientes >= 7) {
+                recommendations.push("Alto poder de negociación de clientes. Fortalezca su propuesta de valor y diversifique su base de clientes.");
+            }
+
+            // Recomendaciones de optimización
+            if (indiceCompetitividad < 60) {
+                recommendations.push("Utilice la herramienta de optimización de márgenes para encontrar el punto óptimo precio-volumen.");
+            }
+
+            // Mejores prácticas globales
+            recommendations.push("Benchmarking: Compare regularmente con líderes de la industria a nivel global.");
+            recommendations.push("Segmentación: Considere diferentes precios para diferentes segmentos de clientes.");
+            recommendations.push("Value-Based Pricing: Alinee el precio con el valor económico generado para el cliente.");
+
+            if (valorPercibido >= 8) {
+                recommendations.push("Su alto valor percibido permite estrategias premium. Comunique activamente su propuesta de valor única.");
+            }
+
+            // Actualizar lista de recomendaciones
+            const lista = document.getElementById('recommendationsList');
+            lista.innerHTML = recommendations.map(r => `<li>${r}</li>`).join('');
+        }
+
+        // Función para mostrar desglose detallado
+        function mostrarDesglose() {
+            if (!calculoActual) return;
+
+            const c = calculoActual;
+            const gananciaFabricante = c.precioFabricante - c.costoTotalBase;
+            const gananciaCanal = c.precioFinal - c.precioFabricante;
+
+            const html = `
+                <div class="price-breakdown-item">
+                    <span>Costo de Fabricación:</span>
+                    <span>$${c.costoFabricacion.toFixed(2)}</span>
+                </div>
+                <div class="price-breakdown-item">
+                    <span>+ Flete:</span>
+                    <span>$${c.flete.toFixed(2)}</span>
+                </div>
+                <div class="price-breakdown-item">
+                    <span>= Costo Base:</span>
+                    <span>$${c.costoBase.toFixed(2)}</span>
+                </div>
+                <div class="price-breakdown-item">
+                    <span>+ Impuestos (${c.impuestosPct}%):</span>
+                    <span>$${c.impuestosValor.toFixed(2)}</span>
+                </div>
+                <div class="price-breakdown-item" style="border-top: 1px solid #ddd; padding-top: 10px; margin-top: 5px;">
+                    <span><strong>= Costo Total Base:</strong></span>
+                    <span><strong>$${c.costoTotalBase.toFixed(2)}</strong></span>
+                </div>
+                <div class="price-breakdown-item" style="margin-top: 15px;">
+                    <span>+ Margen Fabricante (${c.margenFabricante}%):</span>
+                    <span>$${gananciaFabricante.toFixed(2)}</span>
+                </div>
+                <div class="price-breakdown-item" style="border-top: 1px solid #ddd; padding-top: 10px; margin-top: 5px;">
+                    <span><strong>= Precio Fabricante:</strong></span>
+                    <span><strong>$${c.precioFabricante.toFixed(2)}</strong></span>
+                </div>
+                <div class="price-breakdown-item" style="margin-top: 15px;">
+                    <span>+ Margen Canal (${c.margenCanal}%):</span>
+                    <span>$${gananciaCanal.toFixed(2)}</span>
+                </div>
+                <div class="price-breakdown-item total">
+                    <span>PRECIO FINAL AL CLIENTE:</span>
+                    <span>$${c.precioFinal.toFixed(2)}</span>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #667eea;">
+                    <div class="price-breakdown-item">
+                        <span>Ganancia Fabricante:</span>
+                        <span style="color: #28a745;">$${gananciaFabricante.toFixed(2)} (${c.margenFabricante}%)</span>
+                    </div>
+                    <div class="price-breakdown-item">
+                        <span>Ganancia Canal:</span>
+                        <span style="color: #28a745;">$${gananciaCanal.toFixed(2)} (${c.margenCanal}%)</span>
+                    </div>
+                    <div class="price-breakdown-item">
+                        <span>Ganancia Total:</span>
+                        <span style="color: #667eea;"><strong>$${(gananciaFabricante + gananciaCanal).toFixed(2)}</strong></span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('priceBreakdown').innerHTML = html;
+        }
+
+        // Función para optimizar márgenes
+        function optimizarMargenes() {
+            if (!calculoActual) {
+                alert('Por favor, realice un cálculo primero');
+                return;
+            }
+
+            const precioMax = parseFloat(document.getElementById('precioObjetivoMax').value) || 200;
+            const margenMinFab = parseFloat(document.getElementById('margenMinFabricante').value) || 20;
+            const margenMinCanal = parseFloat(document.getElementById('margenMinCanal').value) || 15;
+            const volumen = parseFloat(document.getElementById('volumenEsperado').value) || 1000;
+            const objetivo = document.getElementById('objetivoOptimizacion').value;
+            const estrategia = document.getElementById('estrategiaPrecio').value;
+
+            const precioCompetencia = parseFloat(document.getElementById('precioCompetencia').value) || 180;
+            const elasticidad = parseFloat(document.getElementById('elasticidad').value) || 1.2;
+
+            let mejorConfig = null;
+            let mejorValor = -Infinity;
+
+            // Búsqueda de configuración óptima
+            for (let mFab = margenMinFab; mFab <= 100; mFab += 0.5) {
+                for (let mCanal = margenMinCanal; mCanal <= 100; mCanal += 0.5) {
+                    const pFab = calculoActual.costoTotalBase * (1 + mFab / 100);
+                    const pFinal = pFab * (1 + mCanal / 100);
+
+                    if (pFinal > precioMax) continue;
+
+                    // Calcular volumen ajustado por elasticidad y precio
+                    const cambio_precio = (pFinal - precioCompetencia) / precioCompetencia;
+                    const cambio_demanda = -elasticidad * cambio_precio;
+                    const volumenAjustado = volumen * (1 + cambio_demanda);
+
+                    if (volumenAjustado <= 0) continue;
+
+                    const gananciaFab = (pFab - calculoActual.costoTotalBase) * volumenAjustado;
+                    const gananciaCanal = (pFinal - pFab) * volumenAjustado;
+                    const gananciaTotal = gananciaFab + gananciaCanal;
+
+                    // Calcular competitividad
+                    const competitividad = 100 - Math.abs((pFinal - precioCompetencia) / precioCompetencia * 100);
+
+                    let valor = 0;
+
+                    switch (objetivo) {
+                        case 'beneficio':
+                            valor = gananciaTotal;
+                            break;
+                        case 'margenFab':
+                            valor = gananciaFab;
+                            break;
+                        case 'margenCanal':
+                            valor = gananciaCanal;
+                            break;
+                        case 'competitividad':
+                            valor = competitividad * gananciaTotal / 100;
+                            break;
+                        case 'equilibrado':
+                            valor = (gananciaFab + gananciaCanal) * 0.5 + competitividad * 10;
+                            break;
+                    }
+
+                    // Ajustar según estrategia
+                    if (estrategia === 'penetracion' && pFinal > precioCompetencia * 0.9) continue;
+                    if (estrategia === 'premium' && pFinal < precioCompetencia * 1.1) continue;
+
+                    if (valor > mejorValor) {
+                        mejorValor = valor;
+                        mejorConfig = {
+                            margenFabricante: mFab,
+                            margenCanal: mCanal,
+                            precioFabricante: pFab,
+                            precioFinal: pFinal,
+                            gananciaFabricante: gananciaFab,
+                            gananciaCanal: gananciaCanal,
+                            gananciaTotal: gananciaTotal,
+                            volumenAjustado: volumenAjustado,
+                            competitividad: competitividad
+                        };
+                    }
+                }
+            }
+
+            if (!mejorConfig) {
+                alert('No se encontró una configuración óptima con las restricciones dadas');
+                return;
+            }
+
+            // Mostrar resultados
+            const html = `
+                <div class="result-item">
+                    <span class="result-label">Margen Óptimo Fabricante:</span>
+                    <span class="result-value success">${mejorConfig.margenFabricante.toFixed(1)}%</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Margen Óptimo Canal:</span>
+                    <span class="result-value success">${mejorConfig.margenCanal.toFixed(1)}%</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Precio Fabricante Óptimo:</span>
+                    <span class="result-value">$${mejorConfig.precioFabricante.toFixed(2)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Precio Final Óptimo:</span>
+                    <span class="result-value highlight">$${mejorConfig.precioFinal.toFixed(2)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Volumen Proyectado:</span>
+                    <span class="result-value">${Math.round(mejorConfig.volumenAjustado)} unidades</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ganancia Fabricante:</span>
+                    <span class="result-value success">$${mejorConfig.gananciaFabricante.toFixed(2)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ganancia Canal:</span>
+                    <span class="result-value success">$${mejorConfig.gananciaCanal.toFixed(2)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ganancia Total:</span>
+                    <span class="result-value success">$${mejorConfig.gananciaTotal.toFixed(2)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Índice de Competitividad:</span>
+                    <span class="result-value ${mejorConfig.competitividad >= 80 ? 'success' : mejorConfig.competitividad >= 60 ? 'warning' : 'danger'}">
+                        ${mejorConfig.competitividad.toFixed(1)}%
+                    </span>
+                </div>
+
+                <div class="alert alert-success" style="margin-top: 20px;">
+                    <strong>💡 Recomendación:</strong> Aplicar estos márgenes optimizados puede
+                    ${mejorConfig.precioFinal < precioCompetencia ? 'aumentar su competitividad' : 'maximizar su rentabilidad'}
+                    mientras mantiene un equilibrio saludable entre ganancia y volumen.
+                </div>
+
+                <button class="btn" onclick="aplicarOptimizacion(${mejorConfig.margenFabricante}, ${mejorConfig.margenCanal})" style="width: 100%; margin-top: 15px;">
+                    ✅ Aplicar Configuración Óptima
+                </button>
+            `;
+
+            document.getElementById('optimizationContent').innerHTML = html;
+            document.getElementById('optimizationResults').style.display = 'block';
+        }
+
+        // Función para aplicar optimización
+        function aplicarOptimizacion(margenFab, margenCanal) {
+            document.getElementById('margenFabricante').value = margenFab.toFixed(1);
+            document.getElementById('margenCanal').value = margenCanal.toFixed(1);
+            calcular();
+            alert('Configuración óptima aplicada. Se ha recalculado todo.');
+        }
+
+        // Función para guardar escenario
+        function guardarEscenario() {
+            if (!calculoActual) {
+                alert('Por favor, realice un cálculo primero');
+                return;
+            }
+
+            const nombre = document.getElementById('nombreEscenario').value || `Escenario ${escenarios.length + 1}`;
+
+            const escenario = {
+                nombre: nombre,
+                ...calculoActual,
+                timestamp: new Date().toLocaleString()
+            };
+
+            escenarios.push(escenario);
+            document.getElementById('nombreEscenario').value = '';
+
+            actualizarVistaEscenarios();
+        }
+
+        // Función para actualizar vista de escenarios
+        function actualizarVistaEscenarios() {
+            const container = document.getElementById('scenariosContainer');
+
+            if (escenarios.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No hay escenarios guardados</p>';
+                document.getElementById('scenarioComparison').style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            escenarios.forEach((esc, index) => {
+                html += `
+                    <div class="scenario-card">
+                        <button class="delete-btn" onclick="eliminarEscenario(${index})" title="Eliminar">×</button>
+                        <h4>${esc.nombre}</h4>
+                        <div class="price">$${esc.precioFinal.toFixed(2)}</div>
+                        <div style="font-size: 0.85em; color: #666;">
+                            <div>Margen Fab: ${esc.margenFabricante}%</div>
+                            <div>Margen Canal: ${esc.margenCanal}%</div>
+                            <div style="margin-top: 5px; font-size: 0.8em;">${esc.timestamp}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Mostrar comparación si hay más de un escenario
+            if (escenarios.length > 1) {
+                mostrarComparacion();
+            }
+        }
+
+        // Función para eliminar escenario
+        function eliminarEscenario(index) {
+            if (confirm('¿Está seguro de eliminar este escenario?')) {
+                escenarios.splice(index, 1);
+                actualizarVistaEscenarios();
+            }
+        }
+
+        // Función para mostrar comparación
+        function mostrarComparacion() {
+            const table = document.getElementById('comparisonTable');
+            const chart = document.getElementById('priceChart');
+
+            let tableHTML = `
+                <tr>
+                    <th>Concepto</th>
+                    ${escenarios.map(esc => `<th>${esc.nombre}</th>`).join('')}
+                </tr>
+                <tr>
+                    <td>Precio Final</td>
+                    ${escenarios.map(esc => `<td>$${esc.precioFinal.toFixed(2)}</td>`).join('')}
+                </tr>
+                <tr>
+                    <td>Margen Fabricante</td>
+                    ${escenarios.map(esc => `<td>${esc.margenFabricante}%</td>`).join('')}
+                </tr>
+                <tr>
+                    <td>Margen Canal</td>
+                    ${escenarios.map(esc => `<td>${esc.margenCanal}%</td>`).join('')}
+                </tr>
+                <tr>
+                    <td>Costo Total Base</td>
+                    ${escenarios.map(esc => `<td>$${esc.costoTotalBase.toFixed(2)}</td>`).join('')}
+                </tr>
+                <tr>
+                    <td>Precio Fabricante</td>
+                    ${escenarios.map(esc => `<td>$${esc.precioFabricante.toFixed(2)}</td>`).join('')}
+                </tr>
+            `;
+
+            table.innerHTML = tableHTML;
+
+            // Generar gráfico
+            const maxPrice = Math.max(...escenarios.map(e => e.precioFinal));
+            let chartHTML = '';
+            escenarios.forEach(esc => {
+                const height = (esc.precioFinal / maxPrice) * 100;
+                chartHTML += `
+                    <div style="flex: 1;">
+                        <div class="bar" style="height: ${height}%">
+                            <span class="bar-value">$${esc.precioFinal.toFixed(0)}</span>
+                        </div>
+                        <div class="bar-label">${esc.nombre}</div>
+                    </div>
+                `;
+            });
+
+            chart.innerHTML = chartHTML;
+            document.getElementById('scenarioComparison').style.display = 'block';
+        }
+
+        // Función para cambiar tabs
+        function switchTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Desactivar todos los botones de tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Activar tab seleccionado
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Calcular automáticamente al cambiar valores
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', () => {
+                if (calculoActual) {
+                    calcular();
+                }
+            });
+        });
+
+        // Cálculo inicial
+        calcular();
+    </script>
+</body>
+</html>
